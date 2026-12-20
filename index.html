@@ -32,6 +32,9 @@
   #load .label{ font-size:13px; color:var(--dim); margin-bottom:10px; }
   #load .bar{ height:3px; border-radius:2px; background:#e0e4ea; overflow:hidden; }
   #load .fill{ height:100%; width:0%; background:var(--acc); transition:width .18s ease; }
+  /* сжатый ответ: настоящий размер неизвестен — полоса «бежит» */
+  #load.indet .fill{ width:35%; transition:none; animation:loadSlide 1.1s ease-in-out infinite; }
+  @keyframes loadSlide{ 0%{ transform:translateX(-110%); } 100%{ transform:translateX(300%); } }
   #load .pct{ margin-top:8px; font:12px ui-monospace,Menlo,monospace; color:#6b7280; }
   #err{ position:fixed; inset:0; display:none; place-items:center; padding:28px;
         background:#ffffff; z-index:40; text-align:center; }
@@ -43,9 +46,9 @@
   #dot.on{ display:block; }
   #modeBtn{ position:fixed; right:14px; top:14px; z-index:12; display:none;
             padding:11px 16px; border-radius:10px; cursor:pointer;
-            border:1px solid rgba(0,0,0,.18);
-            background:rgba(255,255,255,.86); color:var(--fg);
-            font:13px/1.2 inherit; backdrop-filter:blur(4px); }
+            border:1px solid rgba(0,0,0,.35);
+            background:transparent; color:var(--fg);
+            font:13px/1.2 inherit; }
   #modeBtn.on{ display:block; }
   #modeBtn b{ color:var(--acc); }
   #hud{ position:fixed; left:12px; bottom:10px; z-index:6; pointer-events:none;
@@ -59,7 +62,7 @@
   /* джойстики: круг, внутри — тёмный круг-ползунок */
   .stick{ position:fixed; bottom:22px; width:120px; height:120px; z-index:14;
           border-radius:50%; border:2px solid rgba(0,0,0,.35);
-          background:rgba(255,255,255,.35); touch-action:none; user-select:none; }
+          background:transparent; touch-action:none; user-select:none; }
   #pad{ left:22px; }
   #lookpad{ right:22px; }
   .stick .knob{ position:absolute; left:50%; top:50%; width:52px; height:52px;
@@ -70,43 +73,61 @@
   .stick .knob svg{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   /* кнопка «на старт» — по центру между кружками, с домиком */
   #homeBtn{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:14;
-            width:60px; height:60px; padding:0; border-radius:50%; cursor:pointer;
-            display:grid; place-items:center; color:var(--fg);
-            border:1px solid rgba(0,0,0,.18); background:rgba(255,255,255,.86);
-            backdrop-filter:blur(4px); box-shadow:0 1px 4px rgba(0,0,0,.18);
+            width:60px; height:60px; padding:0; border-radius:0; cursor:pointer;
+            display:grid; place-items:center; color:#fff;
+            border:0; background:transparent; box-shadow:none;
+            filter:drop-shadow(0 1px 3px rgba(0,0,0,.6));
             -webkit-tap-highlight-color:transparent; }
   #homeBtn:active{ transform:translateX(-50%) scale(.94); }
   #homeBtn svg{ width:28px; height:28px; display:block; pointer-events:none; }
   /* круглая кнопка фонарика слева сверху */
   #lampBtn{ position:fixed; left:14px; top:14px; z-index:12; width:46px; height:46px;
             padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
-            border:1px solid rgba(0,0,0,.18); background:rgba(255,255,255,.86);
-            color:var(--fg); backdrop-filter:blur(4px);
+            border:1px solid rgba(0,0,0,.35); background:transparent;
+            color:var(--fg);
             -webkit-tap-highlight-color:transparent; }
   #lampBtn svg{ width:22px; height:22px; display:block; pointer-events:none; }
   #lampBtn .slash{ display:none; }
-  #lampBtn.off{ color:#9aa1ae; background:rgba(255,255,255,.6); }
+  #lampBtn.off{ color:#9aa1ae; background:transparent; }
   #lampBtn.off .rays{ display:none; }
   #lampBtn.off .slash{ display:block; }
+  /* круглая кнопка «во весь экран» — рядом с фонариком */
+  #fsBtn{ position:fixed; left:70px; top:14px; z-index:12; width:46px; height:46px;
+          padding:0; border-radius:50%; cursor:pointer; display:none; place-items:center;
+          border:1px solid rgba(0,0,0,.35); background:transparent;
+          color:var(--fg); -webkit-tap-highlight-color:transparent; }
+  #fsBtn.on{ display:grid; }
+  #fsBtn svg{ width:22px; height:22px; display:block; pointer-events:none; }
+  #fsBtn .shrink{ display:none; }
+  #fsBtn.fs .expand{ display:none; }
+  #fsBtn.fs .shrink{ display:block; }
   /* кнопки справа сверху: стены, гироскоп; VR — подсказка по центру каждого глаза, выход */
   #wallsBtn{ position:fixed; right:14px; top:64px; z-index:12; display:none;
              padding:11px 16px; border-radius:10px; cursor:pointer;
-             border:1px solid rgba(0,0,0,.18);
-             background:rgba(255,255,255,.86); color:var(--fg);
-             font:13px/1.2 inherit; backdrop-filter:blur(4px); }
+             border:1px solid rgba(0,0,0,.35);
+             background:transparent; color:var(--fg);
+             font:13px/1.2 inherit; }
   #wallsBtn.on{ display:block; }
   #wallsBtn b{ color:var(--acc); }
   #gyroBtn{ position:fixed; right:14px; top:112px; z-index:12; display:none;
             padding:11px 16px; border-radius:10px; cursor:pointer;
-            border:1px solid rgba(0,0,0,.18);
-            background:rgba(255,255,255,.86); color:var(--fg);
-            font:13px/1.2 inherit; backdrop-filter:blur(4px); }
+            border:1px solid rgba(0,0,0,.35);
+            background:transparent; color:var(--fg);
+            font:13px/1.2 inherit; }
   #gyroBtn.on{ display:block; }
   #gyroBtn.act{ border-color:var(--acc); color:var(--acc); }
   body.vr #gyroBtn{ display:none !important; }
+  /* круглая кнопка VR (очки) — справа под гироскопом */
+  #vrBtn{ position:fixed; right:14px; top:160px; z-index:12; width:46px; height:46px;
+          padding:0; border-radius:50%; cursor:pointer; display:none; place-items:center;
+          border:1px solid rgba(0,0,0,.35); background:transparent;
+          color:var(--fg); -webkit-tap-highlight-color:transparent; }
+  #vrBtn.on{ display:grid; }
+  #vrBtn svg{ width:26px; height:26px; display:block; pointer-events:none; }
+  body.vr #vrBtn{ display:none !important; }
   body.gyro #lookpad{ display:none; }
   body.vr #wallsBtn, body.vr #modeBtn, body.vr .stick, body.vr #hud, body.vr #dot,
-  body.vr #lampBtn, body.vr #homeBtn{ display:none !important; }
+  body.vr #lampBtn, body.vr #homeBtn, body.vr #fsBtn{ display:none !important; }
   #vrMsg{ position:fixed; inset:0; z-index:15; display:none; pointer-events:none; }
   body.vr #vrMsg{ display:flex; }
   #vrMsg div{ width:50%; display:flex; align-items:center; justify-content:center; padding:0 10px; }
@@ -138,7 +159,7 @@
 <div id="hud"></div>
 <div id="callouts"></div>
 <div id="warn"></div>
-<button id="lampBtn" aria-label="Фонарик" aria-pressed="true" title="Фонарик (L)">
+<button id="lampBtn" aria-label="Фонарик" aria-pressed="false" title="Фонарик (L)">
   <svg viewBox="0 0 24 24" aria-hidden="true">
     <path d="M8.5 3 h7 v1.8 l-2.2 3.2 h-2.6 L8.5 4.8 Z" fill="currentColor"/>
     <rect x="10.2" y="8.6" width="3.6" height="11.4" rx="1.4" fill="currentColor"/>
@@ -149,9 +170,34 @@
     <path class="slash" d="M5 5 L19 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
   </svg>
 </button>
+<button id="fsBtn" aria-label="Во весь экран" aria-pressed="false" title="Во весь экран (F)">
+  <svg class="expand" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9 V4 H9"/><path d="M15 4 H20 V9"/>
+      <path d="M20 15 V20 H15"/><path d="M9 20 H4 V15"/>
+    </g>
+  </svg>
+  <svg class="shrink" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M9 4 V9 H4"/><path d="M15 9 H20 V4"/>
+      <path d="M15 20 V15 H20"/><path d="M9 15 H4 V20"/>
+    </g>
+  </svg>
+</button>
 <button id="modeBtn">Камера: <b>полёт</b></button>
-<button id="wallsBtn">Стены: <b>22%</b></button>
+<button id="wallsBtn">Прозр.: <b>22%</b></button>
 <button id="gyroBtn">📱 Гироскоп</button>
+<button id="vrBtn" aria-label="VR режим" title="VR режим (картонный шлем)">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="7" cy="13.5" r="3.6"/>
+      <circle cx="17" cy="13.5" r="3.6"/>
+      <path d="M10.6 13.5 Q12 12.2 13.4 13.5"/>
+      <path d="M3.8 10.7 L2.3 7.6"/>
+      <path d="M20.2 10.7 L21.7 7.6"/>
+    </g>
+  </svg>
+</button>
 <div id="vrMsg"><div><span></span></div><div><span></span></div></div>
 <button id="vrExit" aria-label="Выйти из VR">✕</button>
 <div id="pad" class="stick">
@@ -302,9 +348,9 @@ const cameraR = new THREE.PerspectiveCamera(70, 1, 0.05, 400);
    Яркость можно менять клавишами [ и ] — крутится общая экспозиция. */
 const hemi = new THREE.HemisphereLight(0xffffff, 0xc2c8d4, 5.5);
 scene.add(hemi);
-scene.add(new THREE.AmbientLight(0xffffff, 3.5));
+scene.add(new THREE.AmbientLight(0xffffff, 8.5));   // общий свет: было 3.5 (+5)
 
-const key = new THREE.DirectionalLight(0xffffff, 4.0);
+const key = new THREE.DirectionalLight(0xfff0dc, 12.0);   // основной свет: было 4.0, тёплый оттенок
 key.position.set(6, 12, 8);
 scene.add(key);
 const key2 = new THREE.DirectionalLight(0xffffff, 3.0);
@@ -363,21 +409,23 @@ const $warn = document.getElementById('warn');
 const $modeBtn = document.getElementById('modeBtn');
 const $wallsBtn = document.getElementById('wallsBtn');
 const $gyroBtn = document.getElementById('gyroBtn');
+const $vrBtn   = document.getElementById('vrBtn');
 const $vrExit = document.getElementById('vrExit');
 const $vrMsg  = document.getElementById('vrMsg');
 const $callouts = document.getElementById('callouts');
 const $lampBtn = document.getElementById('lampBtn');
+const $fsBtn  = document.getElementById('fsBtn');
 const $homeBtn = document.getElementById('homeBtn');
 
 $keys.innerHTML = isTouch
-  ? `<div>Левый круг — идти</div><div>Правый круг — поворот</div><div>Палец по экрану — обзор</div><div>Кнопка «Стены» — прозрачные стены</div><div>Кнопка «Гироскоп» — обзор поворотом телефона</div><div>Тап по объекту — сноска; тап по номеру — убрать, по тексту — изменить подпись</div>`
+  ? `<div>Левый круг — идти</div><div>Правый круг — поворот</div><div>Палец по экрану — обзор</div><div>Кнопка «Прозр.» — прозрачность стен</div><div>Кнопка «Гироскоп» — обзор поворотом телефона</div><div>Тап по объекту — сноска; тап по номеру — убрать, по тексту — изменить подпись</div><div>Кнопка ⛶ рядом с фонариком — во весь экран</div><div>Кнопка с очками справа — VR режим (картонный шлем)</div>`
   : `<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> идти</div>
      <div><kbd>мышь</kbd> смотреть</div>
      <div><kbd>Shift</kbd> бежать</div>
      <div><kbd>Space</kbd> прыжок &nbsp; <kbd>Q</kbd> вниз (в полёте)</div>
      <div><kbd>клик</kbd> сноска на объекте &nbsp; <kbd>клик по номеру</kbd> убрать &nbsp; <kbd>клик по тексту</kbd> изменить подпись</div>
      <div><kbd>Z</kbd> убрать последнюю &nbsp; <kbd>X</kbd> убрать все &nbsp; <kbd>ПКМ</kbd> по сноске — убрать</div>
-     <div><kbd>R</kbd> на старт &nbsp; <kbd>[</kbd> <kbd>]</kbd> яркость &nbsp; <kbd>L</kbd> фонарик &nbsp; <kbd>T</kbd> стены &nbsp; <kbd>C</kbd> режим камеры &nbsp; <kbd>Esc</kbd> выйти</div>`;
+     <div><kbd>R</kbd> на старт &nbsp; <kbd>[</kbd> <kbd>]</kbd> яркость &nbsp; <kbd>L</kbd> фонарик &nbsp; <kbd>F</kbd> во весь экран &nbsp; <kbd>T</kbd> прозр. &nbsp; <kbd>C</kbd> режим камеры &nbsp; <kbd>Esc</kbd> выйти</div>`;
 
 const draco = new DRACOLoader()
   .setDecoderPath('https://unpkg.com/three@0.169.0/examples/jsm/libs/draco/');
@@ -492,15 +540,16 @@ function findFloorAndSpawn(wb) {
   for (const c of cands) { cx += c.x; cz += c.z; }
   cx /= cands.length; cz /= cands.length;
 
-  /* самая просторная точка; при равенстве — ближе к центру пола */
+  /* старт — в центре комнаты: ближайшая к центру пола свободная точка */
   const maxDist = Math.max(ws.x, ws.z, 10);
-  let best = null, bestScore = -Infinity;
+  let best = null, bestD = Infinity;
   for (const c of cands) {
     if (!hasClearance(c.x, level, c.z)) continue;
-    const free = freeDistAt(c.x, level, c.z, maxDist);
     const dCen = Math.hypot(c.x - cx, c.z - cz);
-    const score = free * 4 - dCen;
-    if (score > bestScore) { bestScore = score; best = { x: c.x, y: level, z: c.z, free }; }
+    if (dCen < bestD) {
+      bestD = dCen;
+      best = { x: c.x, y: level, z: c.z, free: freeDistAt(c.x, level, c.z, maxDist) };
+    }
   }
   return best;
 }
@@ -554,8 +603,12 @@ function darkenModelFloor(level, wb) {
       if (hits.length && Math.abs(hits[0].point.y - level) < 0.08) found.add(hits[0].object);
     }
   }
-  let n = 0;
+  let n = 0, skipped = 0;
   for (const o of found) {
+    /* на уровне пола стоят и стены с мебелью — их не трогаем:
+       перекрашиваем только плоские меши, у которых верх на уровне пола */
+    const bb = new THREE.Box3().setFromObject(o);
+    if (bb.max.y > level + 0.12) { skipped++; continue; }
     const mats = Array.isArray(o.material) ? o.material : [o.material];
     for (const m of mats) {
       if (!m || !m.color) continue;
@@ -564,7 +617,7 @@ function darkenModelFloor(level, wb) {
       n++;
     }
   }
-  console.info(`[walker] тёмный пол: мешей ${found.size}, материалов ${n}`);
+  console.info(`[walker] тёмный пол: мешей ${found.size - skipped}, пропущено высоких ${skipped}, материалов ${n}`);
 }
 
 function findSpawn(root) {
@@ -632,7 +685,7 @@ function findSpawn(root) {
                `(${best.x.toFixed(2)}, ${best.z.toFixed(2)})`);
 }
 
-/* Прозрачность стен: кнопка «Стены» перебирает уровни по кругу
+/* Прозрачность стен: кнопка «Прозр.» перебирает уровни по кругу
    50 → 22 → 10 → 50%. Клавиша T — то же самое. */
 const OPACITY_STEPS = [0.5, 0.22, 0.1];
 
@@ -640,7 +693,7 @@ function applyOpacity(value) {
   wallOpacity = value;
   wallsTransparent = value < 0.99;
   if ($wallsBtn) {
-    $wallsBtn.innerHTML = 'Стены: <b>' + Math.round(value * 100) + '%</b>';
+    $wallsBtn.innerHTML = 'Прозр.: <b>' + Math.round(value * 100) + '%</b>';
   }
   for (const o of wallMeshes) {
     const mats = Array.isArray(o.material) ? o.material : [o.material];
@@ -691,7 +744,8 @@ function setMode(m) {
 }
 
 function cycleMode() {
-  const next = mode === 'floor' ? 'ceiling' : (mode === 'ceiling' ? 'fly' : 'floor');
+  /* порядок: полёт → потолок → пол → полёт */
+  const next = mode === 'fly' ? 'ceiling' : (mode === 'ceiling' ? 'floor' : 'fly');
   setMode(next);
 }
 
@@ -1110,6 +1164,17 @@ function calloutNear(clientX, clientY, radius) {
 
 /* ═══════════════════════════ загрузка модели ═══════════════════════════ */
 
+/* ── прогресс загрузки: сжат ли room.glb? ──
+   GitHub Pages и большинство хостингов отдают файлы с gzip/brotli. Тогда
+   браузер сообщает ev.loaded в распакованных байтах, а ev.total — сжатый
+   размер из Content-Length. GLB жмётся примерно в 6 раз, поэтому вместо
+   «60%» получалось «600%». Спрашиваем у сервера (HEAD), сжат ли ответ:
+   false — показываем процент, true — мегабайты, null — ещё не знаем. */
+let modelPacked = null;
+fetch(MODEL, { method: 'HEAD' })
+  .then((r) => { modelPacked = !!r.headers.get('content-encoding'); })
+  .catch(() => { modelPacked = false; });
+
 loader.load(MODEL, (gltf) => {
   const root = gltf.scene;
 
@@ -1247,9 +1312,12 @@ loader.load(MODEL, (gltf) => {
   ready = true;
   $load.classList.add('hidden');
   $hint.classList.remove('hidden');
+  hideHintSoon();                         // подсказка на старте убирается сама через 3 секунды
   $modeBtn.classList.add('on');
   $wallsBtn.classList.add('on');
+  if (fsSupported) $fsBtn.classList.add('on');
   if (isTouch) $gyroBtn.classList.add('on');
+  if (isTouch) $vrBtn.classList.add('on');
 
   const b = new THREE.Box3().setFromObject(root);
   const s = b.getSize(new THREE.Vector3());
@@ -1261,12 +1329,17 @@ loader.load(MODEL, (gltf) => {
   );
 },
 (ev) => {
-  if (ev.lengthComputable) {
-    const p = Math.round(ev.loaded / ev.total * 100);
+  const mb = ev.loaded < 1048576 ? Math.max(1, Math.round(ev.loaded / 1024)) + ' КБ' : (ev.loaded / 1048576).toFixed(1) + ' МБ';
+  /* Процент честный только если ответ не сжат и total не врёт: при gzip
+     loaded — распакованные байты, total — сжатый размер, и выходит «600%». */
+  const honest = modelPacked === false && ev.lengthComputable && ev.total > 0 && ev.loaded <= ev.total;
+  if (honest) {
+    const p = Math.min(100, Math.round(ev.loaded / ev.total * 100));
     $fill.style.width = p + '%';
     $pct.textContent  = p + '%';
   } else {
-    $pct.textContent = (ev.loaded / 1048576).toFixed(1) + ' МБ';
+    $load.classList.add('indet');   // полоса «бежит», показываем мегабайты
+    $pct.textContent = mb;
   }
 },
 (err) => {
@@ -1301,14 +1374,26 @@ function lockMouse() {
   } catch (e) { canvas.requestPointerLock(); }
 }
 
+/* подсказка на старте (карточка с клавишами) исчезает сама через 3 секунды */
+const HINT_MS = 3000;
+let hintTimer = 0;
+function hideHintSoon(ms = HINT_MS) {
+  clearTimeout(hintTimer);
+  hintTimer = setTimeout(() => $hint.classList.add('hidden'), ms);
+}
+function hideHintNow() {
+  clearTimeout(hintTimer);
+  $hint.classList.add('hidden');
+}
+
 document.getElementById('start').addEventListener('click', (e) => {
   e.stopPropagation();
   if (!isTouch) lockMouse();
-  else $hint.classList.add('hidden');
+  else hideHintNow();
 });
 $hint.addEventListener('click', () => {
   if (!isTouch) lockMouse();
-  else $hint.classList.add('hidden');
+  else hideHintNow();
 });
 $modeBtn.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -1318,6 +1403,8 @@ $modeBtn.addEventListener('click', (e) => {
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
   $hint.classList.toggle('hidden', locked);
+  if (locked) clearTimeout(hintTimer);   // мышь захвачена — подсказка не нужна
+  else hideHintSoon();                   // вышли из захвата (Esc) — снова прячем через 3 с
   document.getElementById('dot').classList.toggle('on', locked);
 });
 
@@ -1420,7 +1507,7 @@ function endTouch(e) {
     /* все пальцы подняты — остановились */
     if (e.touches.length === 0 && vrWalking) {
       vrWalking = false;
-      vrMsg('Стоим. Держите палец — идти', 1400);
+      vrMsg('Стоим.', 1400);
       console.info('[walker] VR: стоп');
     }
     return;
@@ -1505,6 +1592,7 @@ function gyroQuat(out) {
 }
 
 let vrMsgTimer = 0;
+let vrHintShown = false;   // подсказка «Держите палец…» — один раз, при первом входе в VR
 function vrMsg(text, ms = 2200) {
   const spans = $vrMsg.querySelectorAll('span');
   spans.forEach(s => s.textContent = text);
@@ -1513,11 +1601,58 @@ function vrMsg(text, ms = 2200) {
   if (ms > 0) vrMsgTimer = setTimeout(() => spans.forEach(s => s.classList.remove('show')), ms);
 }
 
+async function enterVR() {
+  if (!ready || vrMode) return;
+  if (gyroMode) exitGyro();
+
+  /* полный экран и поворот — пока есть жест пользователя */
+  try {
+    const p = document.documentElement.requestFullscreen?.();
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+  try {
+    const p = screen.orientation?.lock?.('landscape');
+    if (p && p.catch) p.catch(() => {});
+  } catch (e) {}
+
+  /* гироскоп (на iOS спрашивает разрешение) */
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' &&
+        typeof DeviceOrientationEvent.requestPermission === 'function') {
+      await DeviceOrientationEvent.requestPermission();
+    }
+  } catch (e) {}
+
+  addEventListener('deviceorientation', onDeviceOrientation);
+
+  vrMode = true;
+  vrWalking = false;
+  vrCalibrated = false;
+  vrDev.got = false;
+
+  /* пока гироскоп не пришёл — смотрим туда же, куда смотрели */
+  _vrHead.setFromEuler(new THREE.Euler(pitchS, yawS, 0, 'YXZ'));
+
+  document.body.classList.add('vr');
+  $hint.classList.add('hidden');
+  $vrBtn.classList.remove('on');
+  stickMove.id = null; stickMove.x = 0; stickMove.y = 0; stickMove.knob.style.transform = 'translate(0,0)';
+  stickLook.id = null; stickLook.x = 0; stickLook.y = 0; stickLook.knob.style.transform = 'translate(0,0)';
+  lookT.id = null;
+
+  if (!vrHintShown) {              // один раз при старте, при следующих входах в VR — без подсказки
+    vrHintShown = true;
+    vrMsg('Держите палец на экране — идти. Отпустили — стоп.', 3000);
+  }
+  console.info('[walker] VR включён');
+}
+
 function exitVR() {
   if (!vrMode) return;
   vrMode = false;
   vrWalking = false;
   document.body.classList.remove('vr');
+  if (isTouch) $vrBtn.classList.add('on');
   removeEventListener('deviceorientation', onDeviceOrientation);
   try { if (document.fullscreenElement) document.exitFullscreen?.(); } catch (e) {}
   try { screen.orientation?.unlock?.(); } catch (e) {}
@@ -1525,13 +1660,92 @@ function exitVR() {
   console.info('[walker] VR выключен');
 }
 
+/* ── ИЗОГНУТЫЕ КРАЯ ЭКРАНОВ В VR ──
+   Каждый глаз рисуется в свою текстуру ровно так же, как рисовался бы на экран
+   (тот же тонмаппинг и sRGB-кодирование), а затем обе текстуры выводятся на
+   экран через «линзовый» шейдер: изображение слегка выгибается к краям, а сам
+   край каждого глаза плавно закругляется — как в картонном шлеме. */
+const VR_CURVE = 0.35;   // сила изгиба краёв: 0 — прямые, 0.5 — сильно изогнутые
+
+const vrPostScene = new THREE.Scene();
+const vrPostCam   = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const vrPostMat = new THREE.ShaderMaterial({
+  depthTest: false, depthWrite: false, toneMapped: false,
+  uniforms: {
+    tL:  { value: null },
+    tR:  { value: null },
+    uK:  { value: VR_CURVE },
+    uAA: { value: 0.005 },   // ширина сглаживания кромки (доля полуширины глаза)
+  },
+  vertexShader: /* glsl */`
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = vec4(position.xy, 0.0, 1.0);
+    }`,
+  fragmentShader: /* glsl */`
+    uniform sampler2D tL;
+    uniform sampler2D tR;
+    uniform float uK;
+    uniform float uAA;
+    varying vec2 vUv;
+    /* линейный цвет -> sRGB: в таргете копится цвет после тонмаппинга,
+       а экран ждёт обычные sRGB-значения */
+    vec3 lin2srgb(vec3 c) {
+      c = clamp(c, 0.0, 1.0);
+      vec3 lo = c * 12.92;
+      vec3 hi = 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055;
+      return mix(lo, hi, step(vec3(0.0031308), c));
+    }
+    void main() {
+      bool left = vUv.x < 0.5;
+      vec2 u = vec2(fract(vUv.x * 2.0), vUv.y);       // 0..1 внутри своего глаза
+      vec2 c = u * 2.0 - 1.0;                         // -1..1
+      float r2 = dot(c, c) * 0.5;                     // 0 в центре, 1 в углу
+      vec2 src = c * (1.0 + uK * r2);                 // бочкообразный изгиб к краям
+      float edge = 1.0 - max(abs(src.x), abs(src.y)); // < 0 — уже за краем
+      float mask = smoothstep(-uAA, uAA, edge);       // мягкая дуга на кромке
+      vec2 uv = clamp(src * 0.5 + 0.5, 0.0, 1.0);
+      vec3 col = left ? texture2D(tL, uv).rgb : texture2D(tR, uv).rgb;
+      gl_FragColor = vec4(lin2srgb(col) * mask, 1.0); // снаружи — чёрное поле
+    }`
+});
+{
+  const vrPostQuad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), vrPostMat);
+  vrPostQuad.frustumCulled = false;
+  vrPostScene.add(vrPostQuad);
+}
+
+let vrRT = null;                 // рендер-таргеты глаз { l, r }
+const _vrDbSize = new THREE.Vector2();
+
+function vrEnsureTargets(w, h) {
+  const hw = Math.floor(w / 2), hr = w - hw;
+  if (vrRT && vrRT.l.width === hw && vrRT.l.height === h) return;
+  if (vrRT) { vrRT.l.dispose(); vrRT.r.dispose(); }
+  /* ВАЖНО: colorSpace таргета — линейный. С sRGB three делает мультисемпл-буфер
+     в RGBA8, а текстуру в SRGB8_ALPHA8, и blitFramebuffer отваливается — экран
+     становится чёрным. Поэтому копим линейный цвет (тонмаппинг ACES применяется),
+     а sRGB-кодирование делает линзовый шейдер (lin2srgb). */
+  const opts = {
+    depthBuffer: true, stencilBuffer: false,
+    samples: Math.min(4, renderer.capabilities.maxSamples || 0),
+    colorSpace: THREE.LinearSRGBColorSpace,
+  };
+  const l = new THREE.WebGLRenderTarget(hw, h, opts);
+  const r = new THREE.WebGLRenderTarget(hr, h, opts);
+  /* isXRRenderTarget: three рисует в таргет «как на экран» — с тонмаппингом
+     (экспозиция 15, ACES), поэтому яркость в VR совпадает с обычным видом */
+  l.isXRRenderTarget = true;
+  r.isXRRenderTarget = true;
+  vrRT = { l, r };
+}
+
 function renderVR() {
   const w = innerWidth, h = innerHeight;
-  const halfW = Math.floor(w / 2);
 
   camera.position.set(feet.x, feet.y + EYE, feet.z);
   camera.quaternion.copy(_vrHead);
-
   _vrRight.set(1, 0, 0).applyQuaternion(_vrHead);
 
   cameraL.position.copy(camera.position).addScaledVector(_vrRight, -VR_IPD / 2);
@@ -1539,21 +1753,25 @@ function renderVR() {
   cameraL.quaternion.copy(_vrHead);
   cameraR.quaternion.copy(_vrHead);
 
-  cameraL.aspect = halfW / h;        cameraL.updateProjectionMatrix();
-  cameraR.aspect = (w - halfW) / h;  cameraR.updateProjectionMatrix();
+  renderer.getDrawingBufferSize(_vrDbSize);
+  vrEnsureTargets(_vrDbSize.x, _vrDbSize.y);
+  cameraL.aspect = vrRT.l.width / vrRT.l.height; cameraL.updateProjectionMatrix();
+  cameraR.aspect = vrRT.r.width / vrRT.r.height; cameraR.updateProjectionMatrix();
 
-  renderer.setScissorTest(true);
-
-  renderer.setViewport(0, 0, halfW, h);
-  renderer.setScissor(0, 0, halfW, h);
-  renderer.render(scene, cameraL);
-
-  renderer.setViewport(halfW, 0, w - halfW, h);
-  renderer.setScissor(halfW, 0, w - halfW, h);
-  renderer.render(scene, cameraR);
-
+  /* 1) сцена — в две текстуры, по одной на глаз */
   renderer.setScissorTest(false);
+  renderer.setRenderTarget(vrRT.l);
+  renderer.render(scene, cameraL);
+  renderer.setRenderTarget(vrRT.r);
+  renderer.render(scene, cameraR);
+  renderer.setRenderTarget(null);
+
+  /* 2) обе текстуры — на экран через линзовый шейдер с изогнутыми краями */
+  vrPostMat.uniforms.tL.value = vrRT.l.texture;
+  vrPostMat.uniforms.tR.value = vrRT.r.texture;
+  vrPostMat.uniforms.uAA.value = 4.0 / Math.max(1, Math.min(vrRT.l.width, vrRT.l.height));
   renderer.setViewport(0, 0, w, h);
+  renderer.render(vrPostScene, vrPostCam);
 }
 
 /* ── гироскопный обзор: камера поворачивается за телефоном, картинка одна ── */
@@ -1594,6 +1812,7 @@ $gyroBtn.addEventListener('click', (e) => {
   e.stopPropagation();
   if (gyroMode) exitGyro(); else enterGyro();
 });
+$vrBtn.addEventListener('click', (e) => { e.stopPropagation(); enterVR(); });
 
 $wallsBtn.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -1609,6 +1828,7 @@ function setLamp(on) {
   console.info('[walker] фонарик: ' + (on ? 'вкл' : 'выкл'));
 }
 $lampBtn.addEventListener('click', (e) => { e.stopPropagation(); setLamp(!lamp.visible); });
+setLamp(false);   // старт — с выключенным фонариком
 
 /* домик между кружками — вернуться на старт (то же, что клавиша R) */
 function resetToStart() {
@@ -1616,6 +1836,38 @@ function resetToStart() {
   vy = 0;
 }
 $homeBtn.addEventListener('click', (e) => { e.stopPropagation(); resetToStart(); });
+
+/* ── полноэкранный режим: кнопка рядом с фонариком или клавиша F ── */
+const fsEl = document.documentElement;
+const fsSupported = !!(fsEl.requestFullscreen || fsEl.webkitRequestFullscreen);
+function fsActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function refreshFsBtn() {
+  const on = fsActive();
+  $fsBtn.classList.toggle('fs', on);
+  $fsBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  $fsBtn.setAttribute('aria-label', on ? 'Выйти из полноэкранного режима' : 'Во весь экран');
+}
+async function toggleFullscreen() {
+  if (!fsSupported) return;
+  try {
+    if (fsActive()) {
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else document.webkitExitFullscreen?.();
+    } else if (fsEl.requestFullscreen) {
+      await fsEl.requestFullscreen({ navigationUI: 'hide' });
+    } else {
+      fsEl.webkitRequestFullscreen?.();
+    }
+    console.info('[walker] полноэкранный режим: ' + (fsActive() ? 'вкл' : 'выкл'));
+  } catch (e) {
+    console.info('[walker] полноэкранный режим недоступен: ' + e.message);
+  }
+}
+$fsBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFullscreen(); });
+document.addEventListener('fullscreenchange', refreshFsBtn);
+document.addEventListener('webkitfullscreenchange', refreshFsBtn);
 
 document.addEventListener('fullscreenchange', () => {
   if (vrMode && !document.fullscreenElement) exitVR();
@@ -1632,6 +1884,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'BracketRight') renderer.toneMappingExposure = Math.min(30, renderer.toneMappingExposure + 0.5);
   if (e.code === 'KeyT') toggleWallsXray();
   if (e.code === 'KeyL') setLamp(!lamp.visible);
+  if (e.code === 'KeyF') toggleFullscreen();
   if (e.code === 'KeyZ') removeLastCallout();
   if (e.code === 'KeyX') clearCallouts();
 });
