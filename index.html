@@ -25,6 +25,15 @@
   #hint .cta{ margin-top:20px; padding:11px 22px; border:0; border-radius:10px;
               background:var(--acc); color:#fff; font-size:15px; font-weight:600;
               cursor:pointer; width:100%; }
+  /* низкие экраны (телефон в ландшафте): та же подсказка, что на планшете, но компактнее,
+     чтобы кнопка «Начать» помещалась; если всё равно не влезает — карточка прокручивается */
+  @media (max-height: 520px){
+    #hint{ padding:12px; overflow-y:auto; }
+    #hint .card{ max-width:560px; }
+    #hint h1{ font-size:16px; margin-bottom:8px; }
+    #hint .keys{ font-size:12px; gap:4px; margin-top:10px; }
+    #hint .cta{ margin-top:12px; padding:9px 16px; }
+  }
   #load{ position:fixed; inset:0; display:grid; place-items:center; background:#ffffff;
          z-index:30; transition:opacity .3s; }
   #load.hidden{ opacity:0; pointer-events:none; }
@@ -44,6 +53,17 @@
         border-radius:50%; background:#111; opacity:.55; pointer-events:none; z-index:5;
         box-shadow:0 0 0 1px rgba(255,255,255,.7); display:none; }
   #dot.on{ display:block; }
+  /* перекрестие в полёте: полупрозрачное, видно и на телефоне */
+  #dot.fly{ width:22px; height:22px; margin:-11px 0 0 -11px; border-radius:0; opacity:.55;
+            background:
+              linear-gradient(#fff,#fff) 50% 0/2px 7px no-repeat,
+              linear-gradient(#fff,#fff) 50% 100%/2px 7px no-repeat,
+              linear-gradient(#fff,#fff) 0 50%/7px 2px no-repeat,
+              linear-gradient(#fff,#fff) 100% 50%/7px 2px no-repeat;
+            box-shadow:none;
+            filter:drop-shadow(0 0 1px rgba(0,0,0,.9)) drop-shadow(0 0 2px rgba(0,0,0,.45)); }
+  #dot.fly::after{ content:''; position:absolute; left:50%; top:50%; width:2px; height:2px;
+                   margin:-1px 0 0 -1px; border-radius:50%; background:#fff; }
   #modeBtn{ position:fixed; right:14px; top:14px; z-index:12; display:none;
             padding:11px 16px; border-radius:10px; cursor:pointer;
             border:1px solid rgba(0,0,0,.35);
@@ -71,6 +91,19 @@
                 transition:transform .06s linear; }
   .stick .ico{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
   .stick .knob svg{ position:absolute; left:0; top:0; width:100%; height:100%; pointer-events:none; }
+  /* кнопки «вверх»/«вниз» в режиме полёта: маленькие круги с чёрной стрелкой
+     у джойстика движения (#pad); видны только в полёте — класс .on ставит setMode.
+     Обе кнопки — над «своими» джойстиками, центр на окружности радиуса ~83px от центра
+     джойстика (60+21+2px зазор): «вниз» — у левого (движение), «вверх» — у правого (обзор). */
+  .flyBtn{ position:fixed; bottom:133px; width:42px; height:42px; padding:0; z-index:14;
+           border-radius:50%; border:2px solid rgba(0,0,0,.35); background:transparent;
+           color:#111; display:none; place-items:center; cursor:pointer;
+           touch-action:none; user-select:none; -webkit-tap-highlight-color:transparent; }
+  .flyBtn.on{ display:grid; }
+  .flyBtn.act{ background:rgba(0,0,0,.14); }
+  .flyBtn svg{ width:24px; height:24px; display:block; pointer-events:none; }
+  #flyUp{ right:20px; }     /* справа у правого джойстика (зеркально «вниз») */
+  #flyDn{ left:20px; }      /* слева у левого джойстика */
   /* кнопка «на старт» — по центру между кружками, с домиком */
   #homeBtn{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:14;
             width:60px; height:60px; padding:0; border-radius:0; cursor:pointer;
@@ -80,6 +113,16 @@
             -webkit-tap-highlight-color:transparent; }
   #homeBtn:active{ transform:translateX(-50%) scale(.94); }
   #homeBtn svg{ width:28px; height:28px; display:block; pointer-events:none; }
+  /* кнопка схемы управления джойстиками в полёте (квадрокоптер / обычная) — над домиком */
+  #quadBtn{ position:fixed; left:50%; bottom:90px; transform:translateX(-50%); z-index:14;
+            width:46px; height:46px; padding:0; border-radius:50%; cursor:pointer;
+            display:none; place-items:center;
+            border:1px solid rgba(0,0,0,.35); background:transparent;
+            color:var(--fg); -webkit-tap-highlight-color:transparent; }
+  #quadBtn.on{ display:grid; }   /* видна только в режиме «полёт» — класс ставит setMode */
+  #quadBtn:active{ transform:translateX(-50%) scale(.94); }
+  #quadBtn svg{ width:26px; height:26px; display:block; pointer-events:none; }
+  #quadBtn.quad{ border-color:var(--acc); color:var(--acc); }
   /* круглая кнопка фонарика слева сверху */
   #lampBtn{ position:fixed; left:14px; top:14px; z-index:12; width:46px; height:46px;
             padding:0; border-radius:50%; cursor:pointer; display:grid; place-items:center;
@@ -101,6 +144,18 @@
   #fsBtn .shrink{ display:none; }
   #fsBtn.fs .expand{ display:none; }
   #fsBtn.fs .shrink{ display:block; }
+  /* круглая кнопка музыки — рядом с «во весь экран» (слева сверху) */
+  #musicBtn{ position:fixed; left:126px; top:14px; z-index:12; width:46px; height:46px;
+             padding:0; border-radius:50%; cursor:pointer; display:none; place-items:center;
+             border:1px solid rgba(0,0,0,.35); background:transparent;
+             color:var(--fg); -webkit-tap-highlight-color:transparent; }
+  #musicBtn.on{ display:grid; }
+  #musicBtn svg{ width:22px; height:22px; display:block; pointer-events:none; }
+  #musicBtn .slash{ display:none; }
+  #musicBtn.off{ color:#9aa1ae; }
+  #musicBtn.off .wave{ display:none; }
+  #musicBtn.off .slash{ display:block; }
+  body.vr #musicBtn{ display:none !important; }
   /* кнопки справа сверху: стены, гироскоп; VR — подсказка по центру каждого глаза, выход */
   #wallsBtn{ position:fixed; right:14px; top:64px; z-index:12; display:none;
              padding:11px 16px; border-radius:10px; cursor:pointer;
@@ -127,7 +182,7 @@
   body.vr #vrBtn{ display:none !important; }
   body.gyro #lookpad{ display:none; }
   body.vr #wallsBtn, body.vr #modeBtn, body.vr .stick, body.vr #hud, body.vr #dot,
-  body.vr #lampBtn, body.vr #homeBtn, body.vr #fsBtn{ display:none !important; }
+  body.vr #lampBtn, body.vr #homeBtn, body.vr #fsBtn, body.vr #quadBtn, body.vr .flyBtn,
   #vrMsg{ position:fixed; inset:0; z-index:15; display:none; pointer-events:none; }
   body.vr #vrMsg{ display:flex; }
   #vrMsg div{ width:50%; display:flex; align-items:center; justify-content:center; padding:0 10px; }
@@ -211,6 +266,20 @@
   </svg>
   <div class="knob"></div>
 </div>
+<button id="flyUp" class="flyBtn" aria-label="Выше" title="Вверх (Space)">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 19 V5"/><path d="M6.5 10.5 L12 5 L17.5 10.5"/>
+    </g>
+  </svg>
+</button>
+<button id="flyDn" class="flyBtn" aria-label="Ниже" title="Вниз (Q)">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 5 V19"/><path d="M6.5 13.5 L12 19 L17.5 13.5"/>
+    </g>
+  </svg>
+</button>
 <div id="lookpad" class="stick">
   <div class="knob">
     <svg viewBox="0 0 52 52" aria-hidden="true">
@@ -226,6 +295,37 @@
       <path d="M6 10 V20 H18 V10"/>
       <path d="M10 20 V14.5 H14 V20"/>
     </g>
+  </svg>
+</button>
+<audio id="bgm" src="Lokijar - reloadZ.ogg" loop preload="auto"></audio>
+<button id="musicBtn" aria-label="Музыка: вкл" aria-pressed="true" title="Музыка: вкл — нажмите, чтобы переключить (M)">
+  <svg class="wave" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" fill="currentColor" stroke="none"/>
+      <path d="M15.5 9 Q17.5 12 15.5 15"/>
+      <path d="M18 6.5 Q21.5 12 18 17.5"/>
+    </g>
+  </svg>
+  <svg class="slash" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 9.5 H7.5 L12 5.5 V18.5 L7.5 14.5 H4 Z" fill="currentColor" stroke="none"/>
+      <path d="M15 9.5 L20 14.5"/><path d="M20 9.5 L15 14.5"/>
+    </g>
+  </svg>
+</button>
+<button id="quadBtn" aria-label="Управление полётом: квадрокоптер" aria-pressed="true" title="Управление полётом: квадрокоптер">
+  <svg viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <ellipse cx="4.6" cy="5.2" rx="2.9" ry="1.15"/>
+      <ellipse cx="19.4" cy="5.2" rx="2.9" ry="1.15"/>
+      <ellipse cx="4.6" cy="18.8" rx="2.9" ry="1.15"/>
+      <ellipse cx="19.4" cy="18.8" rx="2.9" ry="1.15"/>
+      <path d="M6.7 6.9 L9.9 10.1"/>
+      <path d="M17.3 6.9 L14.1 10.1"/>
+      <path d="M6.7 17.1 L9.9 13.9"/>
+      <path d="M17.3 17.1 L14.1 13.9"/>
+    </g>
+    <rect x="9.4" y="9.4" width="5.2" height="5.2" rx="1.3" fill="currentColor"/>
   </svg>
 </button>
 <div id="load">
@@ -302,25 +402,39 @@ renderer.toneMappingExposure = 15;
 document.body.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xcfe6f7);
-scene.fog = new THREE.Fog(0xd6e8f7, 40, 120);
+scene.background = new THREE.Color(0xb7d2ea);
+scene.fog = new THREE.Fog(0xc5dced, 40, 120);
 
 /* ── небо: градиентный купол вокруг всей сцены ──
    Цвета заданы на canvas и выводятся без тонмаппинга (toneMapped:false),
    поэтому экспозиция сцены (15) на небо не влияет — оно всегда голубое. */
 function makeSkyDome() {
   const c = document.createElement('canvas');
-  c.width = 2; c.height = 512;
+  c.width = 1024; c.height = 512;
   const g = c.getContext('2d');
   const gr = g.createLinearGradient(0, 0, 0, 512);
-  gr.addColorStop(0.00, '#2f6cb0');   // зенит
-  gr.addColorStop(0.30, '#5f9bd8');
-  gr.addColorStop(0.46, '#a8cdee');
-  gr.addColorStop(0.50, '#d9ebf8');   // линия горизонта
-  gr.addColorStop(0.53, '#c0d2e0');
-  gr.addColorStop(1.00, '#8a98a8');   // ниже горизонта — дальняя земля
+  gr.addColorStop(0.00, '#1d4e86');   // зенит — чуть темнее
+  gr.addColorStop(0.30, '#3d7bb8');
+  gr.addColorStop(0.46, '#7eafd4');
+  gr.addColorStop(0.50, '#c5dced');   // линия горизонта
+  gr.addColorStop(0.53, '#a8bccb');
+  gr.addColorStop(1.00, '#6e7c8c');   // ниже горизонта — дальняя земля
   g.fillStyle = gr;
-  g.fillRect(0, 0, 2, 512);
+  g.fillRect(0, 0, 1024, 512);
+
+  /* солнце втрое меньше прежнего (диск ~11 px вместо 34) */
+  const sx = 760, sy = 150, R = 11;
+  const glow = g.createRadialGradient(sx, sy, R * 0.4, sx, sy, R * 5);
+  glow.addColorStop(0.00, 'rgba(255,244,210,0.85)');
+  glow.addColorStop(0.25, 'rgba(255,220,140,0.35)');
+  glow.addColorStop(1.00, 'rgba(255,220,140,0)');
+  g.fillStyle = glow;
+  g.beginPath(); g.arc(sx, sy, R * 5, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fff6d8';
+  g.beginPath(); g.arc(sx, sy, R, 0, Math.PI * 2); g.fill();
+  g.fillStyle = '#fffef4';
+  g.beginPath(); g.arc(sx - 2, sy - 2, R * 0.45, 0, Math.PI * 2); g.fill();
+
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   const geo = new THREE.SphereGeometry(320, 32, 24);
@@ -386,7 +500,16 @@ let ceilingY = null;    // верх модели — уровень «потол
 let ceilB = null;       // границы крыши {minX,maxX,minZ,maxZ}
 let flyB = null;        // границы полёта {minX,maxX,minZ,maxZ,minY,maxY}
 let flyStart = null;    // откуда начинается полёт
+let windowView = null; // стартовая камера у окон: позиция и направление в комнату
+let intro = null;       // стартовый вид { pos }: камера в центре помещения, смотрит вниз; null — вид закончился
 let mode = 'fly';       // 'floor' | 'ceiling' | 'fly' — старт в полёте
+/* схема джойстиков в полёте: 'quad' — как на квадрокоптере (Mode 2),
+   'plain' — прежняя (левый круг — идти/вбок, правый — поворот обзора). Выбор помнится в браузере. */
+let flyScheme = 'quad';
+try {
+  const sv = localStorage.getItem('walker_fly_scheme_v1');
+  if (sv === 'quad' || sv === 'plain') flyScheme = sv;
+} catch (e) { /* localStorage недоступен — остаёмся на квадрокоптере */ }
 const MODE_NAMES = { floor: 'пол', ceiling: 'потолок', fly: 'полёт' };
 let wallMeshes = [];    // стены (высокие тонкие меши) — их делаем прозрачными
 let wallsTransparent = true;
@@ -416,10 +539,13 @@ const $callouts = document.getElementById('callouts');
 const $lampBtn = document.getElementById('lampBtn');
 const $fsBtn  = document.getElementById('fsBtn');
 const $homeBtn = document.getElementById('homeBtn');
+const $quadBtn = document.getElementById('quadBtn');
+const $flyUp = document.getElementById('flyUp');
+const $flyDn = document.getElementById('flyDn');
 
-$keys.innerHTML = isTouch
-  ? `<div>Левый круг — идти</div><div>Правый круг — поворот</div><div>Палец по экрану — обзор</div><div>Кнопка «Прозр.» — прозрачность стен</div><div>Кнопка «Гироскоп» — обзор поворотом телефона</div><div>Тап по объекту — сноска; тап по номеру — убрать, по тексту — изменить подпись</div><div>Кнопка ⛶ рядом с фонариком — во весь экран</div><div>Кнопка с очками справа — VR режим (картонный шлем)</div>`
-  : `<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> идти</div>
+/* Подсказка на старте — одна для всех устройств: тот же вид, что на планшете
+   (плашки клавиш <kbd> и текст), независимо от сенсорного экрана. */
+$keys.innerHTML = `<div><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> идти</div>
      <div><kbd>мышь</kbd> смотреть</div>
      <div><kbd>Shift</kbd> бежать</div>
      <div><kbd>Space</kbd> прыжок &nbsp; <kbd>Q</kbd> вниз (в полёте)</div>
@@ -569,7 +695,7 @@ function makeFloorPlane(box) {
   const size = box.getSize(new THREE.Vector3());
   const geo = new THREE.PlaneGeometry(Math.max(size.x, 1), Math.max(size.z, 1));
   const mat = new THREE.MeshStandardMaterial({
-    color: 0x23272e, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide
+    color: 0x16181c, roughness: 0.95, metalness: 0.0, side: THREE.DoubleSide
   });
   const m = new THREE.Mesh(geo, mat);
   m.rotation.x = -Math.PI / 2;
@@ -585,7 +711,7 @@ function makeFloorPlane(box) {
 
 /* ── тёмный пол модели: лучами вниз находим меши, лежащие на уровне пола,
    и перекрашиваем их материалы в тёмный цвет ── */
-const FLOOR_DARK = 0x262a31;
+const FLOOR_DARK = 0x14161a;
 
 function darkenModelFloor(level, wb) {
   const ws = wb.getSize(new THREE.Vector3());
@@ -718,6 +844,79 @@ function toggleWallsXray() {
   cycleWallOpacity();
 }
 
+/* Прицел по центру: в полёте — перекрестие всегда (в том числе на телефоне),
+   в остальных режимах — точка, только когда захвачена мышь (pointer lock). */
+let dotLocked = false;
+function refreshDot() {
+  const dot = document.getElementById('dot');
+  const fly = mode === 'fly';
+  dot.classList.toggle('fly', fly);
+  dot.classList.toggle('on', fly || dotLocked);
+}
+
+/* Высота глаз: в режиме «пол» — 3/5 высоты помещения от пола (потолок − пол),
+   в остальных — обычная EYE. Если высота ещё неизвестна — EYE. */
+function eyeHeight() {
+  if (mode === 'floor' && ceilingY !== null && floorLevel !== null) {
+    const h = ceilingY - floorLevel;
+    if (h > 0.6) return h * 0.6;
+  }
+  return EYE;
+}
+
+/* Стартовый вид: камера в центре помещения (центр габарита модели) и смотрит вниз под углом 30°.
+   Действует, пока игрок не сдвинулся; первое движение / C / R возвращают камеру в выбранный режим. */
+const INTRO_PITCH = THREE.MathUtils.degToRad(-30);
+
+/* Ищем окна по вертикальным тонким мешам. Выбираем ближайшее к центру окно,
+   камера ставится от окна внутрь комнаты на 5 м и смотрит вниз под 45°. */
+function findWindowView(root, wb) {
+  const center = wb.getCenter(new THREE.Vector3());
+  const size = wb.getSize(new THREE.Vector3());
+  const edgeEps = Math.max(0.4, Math.min(size.x, size.z) * 0.05);
+  const GLASS_RE = /(window|glass|окн|стекл|витраж)/i;
+  const candidates = [];
+  root.traverse((o) => {
+    if (!o.isMesh || !o.visible || o.name.startsWith('col_')) return;
+    const b = new THREE.Box3().setFromObject(o);
+    const d = b.getSize(new THREE.Vector3());
+    const thin = Math.min(d.x, d.z);
+    const wide = Math.max(d.x, d.z);
+    if (d.y < 0.65 || wide < 0.45 || thin > 0.45) return;
+    const c = b.getCenter(new THREE.Vector3());
+    /* только наружная граница модели: окна и наружные стены.
+       Внутренние перегородки/мебель отбрасываем — из-за них камера оказывалась «сбоку». */
+    const edge = Math.min(
+      Math.abs(c.x - wb.min.x), Math.abs(c.x - wb.max.x),
+      Math.abs(c.z - wb.min.z), Math.abs(c.z - wb.max.z));
+    if (edge > edgeEps) return;
+    const vertical = d.x < d.z ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 0, 1);
+    const toward = new THREE.Vector3(center.x - c.x, 0, center.z - c.z);
+    if (toward.lengthSq() < 0.01) return;
+    toward.normalize();
+    if (Math.abs(toward.dot(vertical)) < 0.35) return;
+    const mats = Array.isArray(o.material) ? o.material : [o.material];
+    const glass = GLASS_RE.test(o.name) ||
+      mats.some(m => m && (GLASS_RE.test(m.name || '') || (m.transmission || 0) > 0.1));
+    candidates.push({ c, toward, thin, glass: glass ? 1 : 0, area: wide * d.y });
+  });
+  if (!candidates.length) return null;
+  /* сначала стекло, потом самые крупные панели */
+  candidates.sort((a, b) => (b.glass - a.glass) || (b.area - a.area));
+  const best = candidates[0];
+  /* Ставим камеру на высоте 4,5 м и направляем её так, чтобы взгляд был именно
+     от окон в сторону центра комнаты, с наклоном вниз на 45°. */
+  return { pos: best.c.clone(), dir: best.toward.clone(), off: best.thin / 2 + 0.25 };
+}
+
+function setupIntroView() {
+  if (!modelBox) return;
+  intro = { pos: modelBox.getCenter(new THREE.Vector3()) };
+  yaw = yawS = 0;
+  pitch = pitchS = INTRO_PITCH;
+}
+function leaveIntro() { intro = null; }
+
 /* Переключение «камера на полу / камера на потолке». */
 function setMode(m) {
   if (m === 'ceiling' && ceilingY === null) return;
@@ -726,11 +925,19 @@ function setMode(m) {
   mode = m;
   vy = 0;
 
+  /* кнопки вверх/вниз — только в полёте; вышли из полёта — сбрасываем нажатия */
+  const isFly = m === 'fly';
+  $flyUp.classList.toggle('on', isFly);
+  $flyDn.classList.toggle('on', isFly);
+  $quadBtn.classList.toggle('on', isFly);   // кнопка схемы стиков — только в полёте
+  if (!isFly) { flyHold.up = false; flyHold.down = false; }
+
   if (m === 'ceiling') {
-    /* ставим на крышу, не выходя за её границы */
+    /* ставим на крышу, не выходя за её границы, и смотрим вниз — на объект */
     feet.x = Math.max(ceilB.minX, Math.min(ceilB.maxX, feet.x));
     feet.z = Math.max(ceilB.minZ, Math.min(ceilB.maxZ, feet.z));
     feet.y = ceilingY;
+    pitch = INTRO_PITCH;
   } else if (m === 'fly') {
     /* поднимаем над объектом и смотрим вниз */
     feet.copy(flyStart);
@@ -739,11 +946,13 @@ function setMode(m) {
     feet.copy(spawn);
   }
 
-  $modeBtn.innerHTML = 'Камера: <b>' + MODE_NAMES[mode] + '</b>';
+    $modeBtn.innerHTML = 'Камера: <b>' + MODE_NAMES[mode] + '</b>';
+  refreshDot();
   console.info('[walker] камера: ' + MODE_NAMES[mode]);
 }
 
 function cycleMode() {
+  leaveIntro();            // переключение режима — сразу выходим из стартового обзора
   /* порядок: полёт → потолок → пол → полёт */
   const next = mode === 'fly' ? 'ceiling' : (mode === 'ceiling' ? 'floor' : 'fly');
   setMode(next);
@@ -1206,6 +1415,11 @@ loader.load(MODEL, (gltf) => {
     for (const m of mats) {
       if (!m) continue;
       m.side = THREE.DoubleSide;
+      /* ВАЖНО ДЛЯ FPS: прозрачный двусторонний материал three.js по умолчанию
+         рисует в ДВА прохода (сначала изнанку, потом лицо). Вся модель у нас
+         полупрозрачная и DoubleSide — значит, каждый кадр рисовалась дважды.
+         Один проход даёт почти вдвое меньше работы на видеокарту. */
+      m.forceSinglePass = true;
 
       /* модели из Компаса приходят с почти чёрными цветами — подтягиваем */
       if (m.color) {
@@ -1240,10 +1454,19 @@ loader.load(MODEL, (gltf) => {
       : (o.material ? o.material.clone() : o.material);
   }
 
-  wallMeshes   = meshes;        // «стеклянными» делаем всю модель — стены точно попадут
   doorMeshesRef = doorMeshes;   // эти меши ещё и не мешают ходить
-  applyOpacity(0.22);
-  console.info(`[walker] мешей модели: ${meshes.length}, дверей (проходимых): ${doorMeshes.length}`);
+  /* прозрачными делаем ТОЛЬКО оболочку (стены/пол/потолок), а не всю модель:
+     иначе все предметы внутри тоже становятся полупрозрачными и при отдалении
+     сливаются в белёсое пятно (цвета пропадают). Список стен заполняется ниже,
+     когда уже известен габарит модели modelBox. */
+  {
+    let tris = 0;
+    for (const o of meshes) {
+      const g = o.geometry;
+      tris += g.index ? g.index.count / 3 : (g.attributes.position ? g.attributes.position.count / 3 : 0);
+    }
+    console.info(`[walker] мешей модели: ${meshes.length}, дверей (проходимых): ${doorMeshes.length}, треугольников: ${Math.round(tris)}`);
+  }
 
   /* col_* прячем и НЕ используем: это грубые коробки по габариту объекта,
      из-за них пола нет, а дверные проёмы зашиты наглухо. Считаем столкновения
@@ -1264,6 +1487,14 @@ loader.load(MODEL, (gltf) => {
     modelBox = wb.clone();
     const wc = wb.getCenter(new THREE.Vector3());
 
+    /* Прозрачной делаем ВСЮ модель — стены, пол, потолок и объекты внутри,
+       как было изначально. Отбор «только оболочка» (isEnvelope) оставляем лишь
+       для выбора объекта под курсором (сквозь стены), иначе в реальной модели
+       под условие подходили всего 2 стены. */
+    wallMeshes = meshes.filter(o => !o.name.startsWith('col_'));
+    applyOpacity(0.22);
+    console.info(`[walker] прозрачных мешей: ${wallMeshes.length} из ${meshes.length}`);
+
     /* верх модели — «потолок», по нему можно ходить */
     ceilingY = wb.max.y;
     ceilB = { minX: wb.min.x + 0.08, maxX: wb.max.x - 0.08,
@@ -1273,7 +1504,7 @@ loader.load(MODEL, (gltf) => {
     flyB = { minX: wb.min.x - 3, maxX: wb.max.x + 3,
              minZ: wb.min.z - 3, maxZ: wb.max.z + 3,
              minY: wb.min.y + 0.2, maxY: wb.max.y + 15 };
-    flyStart = new THREE.Vector3(wc.x, wb.max.y + 1.2, wc.z);
+    flyStart = new THREE.Vector3(wc.x, wb.min.y + 4.5, wc.z);
 
     /* пол и старт — лучами вниз по сетке, а не по низу/центру габарита */
     const spot = SPAWN_MANUAL
@@ -1303,8 +1534,24 @@ loader.load(MODEL, (gltf) => {
     }
   }
 
-  /* старт — сразу в режиме полёта, камера над объектом */
+  /* старт — в режиме «потолок» (камера на крыше объекта); C переключает: потолок → пол → полёт */
+  windowView = findWindowView(root, modelBox);
+  if (windowView) {
+    /* точка старта: у окна на высоте 4,5 м от пола, чуть внутри комнаты */
+    const off = windowView.off || 0.35;
+    flyStart.set(windowView.pos.x + windowView.dir.x * off,
+                 floorLevel + 4.5,
+                 windowView.pos.z + windowView.dir.z * off);
+  } else {
+    flyStart.y = floorLevel + 4.5;
+  }
   setMode('fly');
+  pitch = pitchS = -Math.PI / 4;
+  if (windowView) {
+    feet.copy(flyStart);
+    yaw = yawS = Math.atan2(-windowView.dir.x, -windowView.dir.z);
+  }
+  intro = null;
 
   /* сноски — только свои: восстанавливаем те, что пользователь поставил в прошлый раз */
   loadSavedCallouts();
@@ -1312,7 +1559,9 @@ loader.load(MODEL, (gltf) => {
   ready = true;
   $load.classList.add('hidden');
   $hint.classList.remove('hidden');
-  hideHintSoon();                         // подсказка на старте убирается сама через 3 секунды
+  /* На компьютере меню старта висит, пока не нажмут «Начать» (иначе после его
+     исчезновения мышь остаётся без захвата и «не работает»). На телефоне — само уходит. */
+  if (isTouch) hideHintSoon();
   $modeBtn.classList.add('on');
   $wallsBtn.classList.add('on');
   if (fsSupported) $fsBtn.classList.add('on');
@@ -1366,12 +1615,39 @@ function look(dx, dy, sens) {
   if (yaw < -Math.PI) yaw += Math.PI * 2;
 }
 
+/* Захват курсора (pointer lock) работает только в безопасном контексте (https / localhost)
+   и не всегда разрешён в iframe. Если захват недоступен — включаем резервный обзор мышью
+   без захвата: камера вращается от движения мыши над сценой. */
+let mouseFallback = false;
+function enableMouseFallback() {
+  if (mouseFallback) return;
+  mouseFallback = true;
+  console.info('[walker] захват мыши недоступен — обзор мышью без захвата курсора');
+}
+document.addEventListener('pointerlockerror', enableMouseFallback);
+
+let lockTimer = 0;
 function lockMouse() {
   if (isTouch) return;
+  if (mouseFallback) return;
+  if (!canvas.requestPointerLock) { enableMouseFallback(); return; }
   try {
     const p = canvas.requestPointerLock({ unadjustedMovement: true });
-    if (p && p.catch) p.catch(() => canvas.requestPointerLock());
-  } catch (e) { canvas.requestPointerLock(); }
+    if (p && p.catch) p.catch(() => {
+      try {
+        const q = canvas.requestPointerLock();
+        if (q && q.catch) q.catch(enableMouseFallback);
+      } catch (err) { enableMouseFallback(); }
+    });
+  } catch (e) {
+    try { canvas.requestPointerLock(); } catch (err) { enableMouseFallback(); }
+  }
+  /* браузер мог молча проигнорировать запрос — тогда через полсекунды
+     переходим на обзор мышью без захвата курсора */
+  clearTimeout(lockTimer);
+  lockTimer = setTimeout(() => {
+    if (document.pointerLockElement !== canvas) enableMouseFallback();
+  }, 500);
 }
 
 /* подсказка на старте (карточка с клавишами) исчезает сама через 3 секунды */
@@ -1388,12 +1664,12 @@ function hideHintNow() {
 
 document.getElementById('start').addEventListener('click', (e) => {
   e.stopPropagation();
+  hideHintNow();
   if (!isTouch) lockMouse();
-  else hideHintNow();
 });
 $hint.addEventListener('click', () => {
+  hideHintNow();
   if (!isTouch) lockMouse();
-  else hideHintNow();
 });
 $modeBtn.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -1402,17 +1678,27 @@ $modeBtn.addEventListener('click', (e) => {
 
 document.addEventListener('pointerlockchange', () => {
   const locked = document.pointerLockElement === canvas;
+  if (locked) { mouseFallback = false; clearTimeout(lockTimer); }
   $hint.classList.toggle('hidden', locked);
   if (locked) clearTimeout(hintTimer);   // мышь захвачена — подсказка не нужна
-  else hideHintSoon();                   // вышли из захвата (Esc) — снова прячем через 3 с
-  document.getElementById('dot').classList.toggle('on', locked);
+  else if (isTouch) hideHintSoon();      // на телефоне подсказка уходит сама
+  /* на компьютере после Esc меню остаётся — можно снова нажать «Начать» */
+  dotLocked = locked;
+  refreshDot();
 });
 
 let mdx = 0, mdy = 0;
 document.addEventListener('mousemove', (e) => {
-  if (document.pointerLockElement !== canvas) return;
-  mdx += e.movementX;
-  mdy += e.movementY;
+  if (document.pointerLockElement === canvas) {
+    mdx += e.movementX;
+    mdy += e.movementY;
+    return;
+  }
+  /* резервный режим: захват недоступен — смотрим мышью без захвата (перетаскивание считается отдельно) */
+  if (mouseFallback && ready && !vrMode && !gyroMode && !dragging && !isTouch && e.target === canvas) {
+    mdx += e.movementX;
+    mdy += e.movementY;
+  }
 });
 
 let dragMoved = 0;
@@ -1432,9 +1718,9 @@ addEventListener('pointermove', (e) => {
 /* клик по объекту — поставить сноску; в pointer lock — по центру (прицел) */
 canvas.addEventListener('click', (e) => {
   if (!ready || vrMode) return;
-  if (document.pointerLockElement === canvas) { addCalloutAt(); return; }
   if (dragMoved > 6) { dragMoved = 0; return; }      // это было вращение обзора, не клик
-  addCalloutAt(e.clientX, e.clientY);
+  if (document.pointerLockElement !== canvas && !isTouch) lockMouse();
+  /* выбор объектов отключён */
 });
 
 /* правая кнопка по сноске — убрать её */
@@ -1470,14 +1756,14 @@ function tapEnd(e) {
     if (t.identifier !== tap.id) continue;
     const wasTap = tap.moved < 12 && performance.now() - tap.t < 600;
     tap.id = null;
-    if (wasTap) addCalloutAt(t.clientX, t.clientY);
+    /* выбор объектов отключён */
   }
 }
 
 canvas.addEventListener('touchstart', (e) => {
   if (vrMode) {
     /* в VR идём, пока палец держится на экране */
-    if (!vrWalking) { vrWalking = true; vrMsg('Идём…', 0); }
+    vrWalking = true;                 // идём, пока палец на экране; никаких надписей
     e.preventDefault();
     return;
   }
@@ -1506,8 +1792,7 @@ function endTouch(e) {
   if (vrMode) {
     /* все пальцы подняты — остановились */
     if (e.touches.length === 0 && vrWalking) {
-      vrWalking = false;
-      vrMsg('Стоим.', 1400);
+      vrWalking = false;              // остановились — молча
       console.info('[walker] VR: стоп');
     }
     return;
@@ -1558,6 +1843,27 @@ function stickSetup(s) {
 }
 stickSetup(stickMove);
 stickSetup(stickLook);
+
+/* ── кнопки «вверх»/«вниз» в режиме полёта ──
+   Держим палец на кнопке — летим по вертикали (как Space / Q на клавиатуре);
+   отпустили — остановились. pointer capture держит нажатие, даже если палец
+   съехал с кружка. */
+const flyHold = { up: false, down: false };
+function flyBtnSetup(btn, key) {
+  const set = (on) => { flyHold[key] = on; btn.classList.toggle('act', on); };
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    btn.setPointerCapture?.(e.pointerId);
+    set(true);
+  });
+  const end = () => set(false);
+  btn.addEventListener('pointerup', end);
+  btn.addEventListener('pointercancel', end);
+  btn.addEventListener('lostpointercapture', end);
+  btn.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+flyBtnSetup($flyUp, 'up');
+flyBtnSetup($flyDn, 'down');
 
 /* ═══════════════════════════ VR для телефона (картонный шлем) ═══════════════════════════ */
 
@@ -1625,6 +1931,7 @@ async function enterVR() {
 
   addEventListener('deviceorientation', onDeviceOrientation);
 
+  leaveIntro();
   vrMode = true;
   vrWalking = false;
   vrCalibrated = false;
@@ -1744,7 +2051,7 @@ function vrEnsureTargets(w, h) {
 function renderVR() {
   const w = innerWidth, h = innerHeight;
 
-  camera.position.set(feet.x, feet.y + EYE, feet.z);
+  camera.position.set(feet.x, feet.y + eyeHeight(), feet.z);
   camera.quaternion.copy(_vrHead);
   _vrRight.set(1, 0, 0).applyQuaternion(_vrHead);
 
@@ -1788,6 +2095,7 @@ async function enterGyro() {
 
   addEventListener('deviceorientation', onDeviceOrientation);
 
+  leaveIntro();
   gyroMode = true;
   vrCalibrated = false;
   vrDev.got = false;
@@ -1832,10 +2140,116 @@ setLamp(false);   // старт — с выключенным фонариком
 
 /* домик между кружками — вернуться на старт (то же, что клавиша R) */
 function resetToStart() {
-  feet.copy(mode === 'fly' ? flyStart : spawn);
+  leaveIntro();
   vy = 0;
+
+  /* «Домой» в полёте — возвращаем стартовый ракурс: от окон в сторону комнаты под 45° вниз */
+  if (mode === 'fly' && windowView) {
+    const off = windowView.off || 0.35;
+    feet.set(windowView.pos.x + windowView.dir.x * off,
+             floorLevel + 4.5,
+             windowView.pos.z + windowView.dir.z * off);
+    yaw = yawS = Math.atan2(-windowView.dir.x, -windowView.dir.z);
+    pitch = pitchS = -Math.PI / 4;
+    return;
+  }
+
+  feet.copy(mode === 'fly' ? flyStart : spawn);
 }
 $homeBtn.addEventListener('click', (e) => { e.stopPropagation(); resetToStart(); });
+
+/* кнопка над домиком — переключение схемы управления джойстиками в полёте */
+function refreshQuadBtn() {
+  const quad = flyScheme === 'quad';
+  const label = quad ? 'Управление полётом: квадрокоптер' : 'Управление полётом: обычное';
+  $quadBtn.classList.toggle('quad', quad);
+  $quadBtn.setAttribute('aria-pressed', quad ? 'true' : 'false');
+  $quadBtn.setAttribute('aria-label', label);
+  $quadBtn.title = label + ' — нажмите, чтобы переключить';
+}
+function toggleFlyScheme() {
+  flyScheme = flyScheme === 'quad' ? 'plain' : 'quad';
+  try { localStorage.setItem('walker_fly_scheme_v1', flyScheme); } catch (e) { /* ignore */ }
+  refreshQuadBtn();
+  console.info('[walker] управление в полёте: ' + (flyScheme === 'quad' ? 'квадрокоптер' : 'обычное'));
+}
+$quadBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleFlyScheme(); });
+refreshQuadBtn();
+
+/* ── фоновая музыка: трек «Lokijar - reloadZ.ogg» играет по кругу (loop) ──
+   Браузеры не дают включать звук до действия пользователя, поэтому запуск — с первого жеста
+   (клик/касание/клавиша). Кнопка с динамиком слева сверху или клавиша M — вкл/выкл;
+   выбор помнится в браузере. Во вкладке в фоне музыка встаёт на паузу и продолжается при возврате. */
+const $bgm = document.getElementById('bgm');
+const $musicBtn = document.getElementById('musicBtn');
+const MUSIC_KEY = 'walker_music_muted_v1';
+let musicMuted = true;                 // по умолчанию звук выключен; включается кнопкой-динамиком или M
+try {
+  const mv = localStorage.getItem(MUSIC_KEY);
+  if (mv === '0') musicMuted = false;  // пользователь сам включал — помним
+  else if (mv === '1') musicMuted = true;
+} catch (e) { /* localStorage недоступен */ }
+let musicStarted = false;
+let musicFadeTimer = null;
+const MUSIC_VOL = 0.4;          // громкость, к которой стремимся
+$bgm.volume = 0;                // стартуем с тишины и плавно поднимаем (fade-in)
+
+/* плавное изменение громкости: fade-in при запуске/включении, fade-out при выключении/уходе вкладки */
+function fadeMusic(target, ms, done) {
+  if (musicFadeTimer) { clearInterval(musicFadeTimer); musicFadeTimer = null; }
+  const from = $bgm.volume, t0 = performance.now();
+  if (ms <= 0) { $bgm.volume = target; if (done) done(); return; }
+  musicFadeTimer = setInterval(() => {
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    $bgm.volume = Math.max(0, Math.min(1, from + (target - from) * k));
+    if (k >= 1) { clearInterval(musicFadeTimer); musicFadeTimer = null; if (done) done(); }
+  }, 25);
+}
+
+function refreshMusicBtn() {
+  const on = !musicMuted;
+  $musicBtn.classList.toggle('off', !on);
+  $musicBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const label = on ? 'Музыка: вкл' : 'Музыка: выкл';
+  $musicBtn.setAttribute('aria-label', label);
+  $musicBtn.title = label + ' — нажмите, чтобы переключить (M)';
+}
+function startMusic() {
+  if (musicMuted || !$bgm.paused) return;
+  $bgm.volume = 0;
+  const p = $bgm.play();
+  if (p && p.then) p.then(() => { musicStarted = true; fadeMusic(MUSIC_VOL, 800); })
+                    .catch(() => { /* нужен жест или формат не поддержан */ });
+}
+function toggleMusic() {
+  musicMuted = !musicMuted;
+  try { localStorage.setItem(MUSIC_KEY, musicMuted ? '1' : '0'); } catch (e) { /* ignore */ }
+  if (musicMuted) {
+    fadeMusic(0, 350, () => { if (musicMuted) $bgm.pause(); });   // затухает и встаёт на паузу
+  } else if ($bgm.paused) {
+    startMusic();                                                  // с тишины плавно поднимаем
+  } else {
+    fadeMusic(MUSIC_VOL, 400);
+  }
+  refreshMusicBtn();
+  console.info('[walker] музыка: ' + (musicMuted ? 'выкл' : 'вкл'));
+}
+$musicBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleMusic(); });
+$bgm.addEventListener('canplaythrough', () => $musicBtn.classList.add('on'));
+$bgm.addEventListener('loadeddata', () => $musicBtn.classList.add('on'));
+$bgm.addEventListener('error', () => {
+  $musicBtn.classList.remove('on');
+  console.info('[walker] музыка: файл «' + $bgm.getAttribute('src') + '» не найден или формат не поддерживается');
+});
+refreshMusicBtn();
+/* первый жест на странице — запускаем музыку */
+addEventListener('pointerdown', () => startMusic(), { capture: true, passive: true, once: true });
+addEventListener('keydown', () => startMusic(), { capture: true, once: true });
+/* вкладка в фоне — пауза, вернулись — продолжаем */
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { fadeMusic(0, 250, () => { if (document.hidden) $bgm.pause(); }); }
+  else if (musicStarted && !musicMuted) { startMusic(); }
+});
 
 /* ── полноэкранный режим: кнопка рядом с фонариком или клавиша F ── */
 const fsEl = document.documentElement;
@@ -1884,6 +2298,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'BracketRight') renderer.toneMappingExposure = Math.min(30, renderer.toneMappingExposure + 0.5);
   if (e.code === 'KeyT') toggleWallsXray();
   if (e.code === 'KeyL') setLamp(!lamp.visible);
+  if (e.code === 'KeyM') toggleMusic();
   if (e.code === 'KeyF') toggleFullscreen();
   if (e.code === 'KeyZ') removeLastCallout();
   if (e.code === 'KeyX') clearCallouts();
@@ -1929,11 +2344,34 @@ function floorY() {
 /* ═══════════════════════════ цикл ═══════════════════════════ */
 
 let fpsAcc = 0, fpsN = 0, fps = 0;
+let hudT = 0;
 const $hud = document.getElementById('hud');
 
+/* РАЗРЕШЕНИЕ — главный рычаг FPS.
+   Раньше рисовали в 1.5× плотности пикселей (на HiDPI-экране это в 2,25 раза
+   больше точек, чем 1×, и в 4,5 раза, чем 0,7×). Теперь стартуем с 1× и
+   подстраиваемся сами: просело ниже 40 FPS — снижаем плотность на 25%,
+   стабильно выше 57 — возвращаем обратно (до 2×). */
 const MAX_PR = Math.min(devicePixelRatio, 2);
-let pr = Math.min(devicePixelRatio, 1.5);
+const MIN_PR = 0.5;
+let pr = Math.min(devicePixelRatio, 1);
 renderer.setPixelRatio(pr);
+let prCooldown = 0;
+function adaptResolution(dt) {
+  prCooldown -= dt;
+  if (prCooldown > 0 || !ready || vrMode) return;
+  if (fps > 0 && fps < 40 && pr > MIN_PR + 1e-3) {
+    pr = Math.max(MIN_PR, +(pr - 0.25).toFixed(2));
+    renderer.setPixelRatio(pr);
+    prCooldown = 1.0;
+    console.info(`[walker] разрешение снижено до ${Math.round(pr * 100)}% (${fps} FPS)`);
+  } else if (fps > 57 && pr < MAX_PR - 1e-3) {
+    pr = Math.min(MAX_PR, +(pr + 0.25).toFixed(2));
+    renderer.setPixelRatio(pr);
+    prCooldown = 3.0;
+    console.info(`[walker] разрешение повышено до ${Math.round(pr * 100)}% (${fps} FPS)`);
+  }
+}
 
 renderer.setAnimationLoop(() => {
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -1945,6 +2383,7 @@ renderer.setAnimationLoop(() => {
 
   fpsAcc += dt; fpsN++;
   if (fpsAcc >= 0.5) { fps = Math.round(fpsN / fpsAcc); fpsAcc = 0; fpsN = 0; }
+  adaptResolution(dt);
 
   /* мышиный ввод копим за кадр и применяем один раз — иначе дёргается */
   if (mdx || mdy) { look(mdx, mdy, SENS_MOUSE); mdx = 0; mdy = 0; }
@@ -1974,36 +2413,65 @@ renderer.setAnimationLoop(() => {
     if (has('KeyD','ArrowRight')) str += 1;
     if (has('KeyA','ArrowLeft'))  str -= 1;
 
-    /* левый круг — движение */
-    fwd += -stickMove.y;
-    str +=  stickMove.x;
-
-    /* правый круг — поворот (медленнее, чтобы не проскакивать мимо) */
-    yaw  -= stickLook.x * STICK_TURN_YAW * dt;
-    pitch = Math.max(-1.45, Math.min(1.45, pitch - stickLook.y * STICK_TURN_PITCH * dt));
+    /* ДЖОЙСТИКИ.
+       Полёт — как на квадрокоптере (Mode 2):
+         левый круг  — тяга вверх/вниз и поворот влево/вправо;
+         правый круг — вперёд/назад и вбок (наклон), камеру не крутит.
+       «Пол» и «потолок» — как раньше:
+         левый круг — идти/вбок, правый — поворот обзора. */
+    let thr = 0;                              // тяга: +1 вверх, −1 вниз
+    if (mode === 'fly' && flyScheme === 'quad') {
+      thr += -stickMove.y;                    // левый круг вверх — подъём, вниз — спуск
+      yaw  -= stickMove.x * STICK_TURN_YAW * dt;   // левый круг влево/вправо — поворот
+      fwd  += -stickLook.y;                   // правый круг вверх — вперёд, вниз — назад
+      str  +=  stickLook.x;                   // правый круг вправо/влево — вбок
+    } else {
+      /* «пол», «потолок» и прежняя схема полёта */
+      fwd += -stickMove.y;
+      str +=  stickMove.x;
+      yaw  -= stickLook.x * STICK_TURN_YAW * dt;
+      pitch = Math.max(-1.45, Math.min(1.45, pitch - stickLook.y * STICK_TURN_PITCH * dt));
+    }
 
     /* VR: идём вперёд, пока включён шаг (тап по экрану) */
     if (vrMode) {
       fwd = vrWalking ? 1 : 0;
       str = 0;
+      thr = 0;
     }
 
     const mag = Math.hypot(fwd, str);
     if (mag > 1) { fwd /= mag; str /= mag; }
 
+    /* стартовый обзор заканчивается на первом движении (или подъёме/спуске в полёте) */
+    if (intro && (mag > 0.08 || has('Space') || has('KeyQ') || flyHold.up || flyHold.down)) leaveIntro();
+
     if (mode === 'fly') {
-      /* ПОЛЁТ: летим куда смотрим, без гравитации и без столкновений */
+      /* ПОЛЁТ: без гравитации и без столкновений. Две схемы (кнопка над домиком):
+         'quad'  — вперёд/назад и вбок по горизонту, вверх/вниз — тяга левым кругом;
+         'plain' — летим куда смотрим, правый круг — поворот обзора (как было раньше). */
       const spd = (has('ShiftLeft','ShiftRight') ? RUN : FLY_SPEED) * dt;
-      const cp = Math.cos(pitchS), sp = Math.sin(pitchS);
-      const fx = -Math.sin(yawS) * cp, fz = -Math.cos(yawS) * cp;
-      const rx =  Math.cos(yawS),      rz = -Math.sin(yawS);
+      const rx =  Math.cos(yawS), rz = -Math.sin(yawS);
 
-      feet.x += (fx * fwd + rx * str) * spd;
-      feet.y +=  sp * fwd * spd;
-      feet.z += (fz * fwd + rz * str) * spd;
+      if (flyScheme === 'quad') {
+        const fx = -Math.sin(yawS), fz = -Math.cos(yawS);
+        feet.x += (fx * fwd + rx * str) * spd;
+        feet.z += (fz * fwd + rz * str) * spd;
 
-      if (has('Space')) feet.y += spd;                  // вверх
-      if (has('KeyQ'))  feet.y -= spd;                  // вниз
+        let up = thr;                                      // левый круг — тяга
+        if (has('Space') || flyHold.up)   up += 1;         // вверх (клавиша / кнопка ↑)
+        if (has('KeyQ')  || flyHold.down) up -= 1;         // вниз (клавиша / кнопка ↓)
+        feet.y += Math.max(-1, Math.min(1, up)) * spd;
+      } else {
+        const cp = Math.cos(pitchS), sp = Math.sin(pitchS);
+        const fx = -Math.sin(yawS) * cp, fz = -Math.cos(yawS) * cp;
+        feet.x += (fx * fwd + rx * str) * spd;
+        feet.y +=  sp * fwd * spd;
+        feet.z += (fz * fwd + rz * str) * spd;
+
+        if (has('Space') || flyHold.up)   feet.y += spd;   // вверх
+        if (has('KeyQ')  || flyHold.down) feet.y -= spd;   // вниз
+      }
 
       /* не улетаем в бесконечность */
       feet.x = Math.max(flyB.minX, Math.min(flyB.maxX, feet.x));
@@ -2022,8 +2490,10 @@ renderer.setAnimationLoop(() => {
         feet.x = Math.max(ceilB.minX, Math.min(ceilB.maxX, feet.x + dx));
         feet.z = Math.max(ceilB.minZ, Math.min(ceilB.maxZ, feet.z + dz));
       } else {
-        moveAxis('x', dx);
-        moveAxis('z', dz);
+        /* пол: идём сквозь стены и мебель — без столкновений (moveAxis/obstacleDist
+           остаются только для справки; границы — как у полёта, чтобы не уйти в бесконечность) */
+        feet.x = Math.max(flyB.minX, Math.min(flyB.maxX, feet.x + dx));
+        feet.z = Math.max(flyB.minZ, Math.min(flyB.maxZ, feet.z + dz));
       }
     }
 
@@ -2050,7 +2520,12 @@ renderer.setAnimationLoop(() => {
     }
 
     if (!vrMode) {
-      camera.position.set(feet.x, feet.y + EYE, feet.z);
+      if (intro) {
+        /* стартовый вид: камера в центре помещения, смотрит вниз на 30° */
+        camera.position.copy(intro.pos);
+      } else {
+        camera.position.set(feet.x, feet.y + eyeHeight(), feet.z);
+      }
       camera.rotation.set(pitchS, yawS, 0);
     }
   }
@@ -2060,12 +2535,16 @@ renderer.setAnimationLoop(() => {
 
   if (ready) updateCallouts();
 
-  if (ready) {
+  /* HUD переписываем 4 раза в секунду, а не каждый кадр: пересборка innerHTML
+     на 60 Гц — это лишний парсинг HTML и перерасчёт вёрстки на каждом кадре. */
+  hudT -= dt;
+  if (ready && hudT <= 0) {
+    hudT = 0.25;
     $hud.innerHTML =
       `<b>FPS</b> ${fps} &nbsp; <b>X</b> ${feet.x.toFixed(1)} ` +
       `<b>Y</b> ${feet.y.toFixed(1)} <b>Z</b> ${feet.z.toFixed(1)}` +
       (floorFound ? '' : ' &nbsp; <b>пол:</b> нет') +
-      ` &nbsp; <b>камера:</b> ${MODE_NAMES[mode]}`;
+      ` &nbsp; <b>камера:</b> ${MODE_NAMES[mode]} &nbsp; <b>разр.</b> ${Math.round(pr * 100)}%`;
   }
 });
 
@@ -2077,6 +2556,22 @@ addEventListener('resize', () => {
 });
 
 addEventListener('orientationchange', () => setTimeout(() => dispatchEvent(new Event('resize')), 200));
+
+window.__vis3 = () => {
+  const c = modelBox.getCenter(new THREE.Vector3());
+  const cam = camera.position;
+  const b = modelBox; const cs = [];
+  for (const x of [b.min.x, b.max.x]) for (const y of [b.min.y, b.max.y]) for (const z of [b.min.z, b.max.z]) {
+    const v = new THREE.Vector3(x, y, z).project(camera);
+    cs.push(Math.abs(v.x) <= 1 && Math.abs(v.y) <= 1 && v.z < 1);
+  }
+  return { mode, intro: !!intro,
+    cam: [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.z.toFixed(2)],
+    boxCenter: [+c.x.toFixed(2), +c.y.toFixed(2), +c.z.toFixed(2)],
+    isCenter: Math.hypot(cam.x - c.x, cam.y - c.y, cam.z - c.z) < 0.01,
+    pitchDeg: +(pitchS * 180 / Math.PI).toFixed(1), yawDeg: +(yawS * 180 / Math.PI).toFixed(1),
+    insideCorners: cs.filter(Boolean).length + '/8' };
+};
 </script>
 </body>
 </html>
